@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository on every OS.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.gguf binary

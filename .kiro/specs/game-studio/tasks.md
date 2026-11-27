@@ -1,0 +1,29 @@
+# Implementation Plan: Basik Game Studio
+
+- [x] 1. Interpreter: `screen` session option so sessions can share the Game Screen
+  - _Requirements: 7.4_
+- [x] 2. Project model: types, starter project, name rules, usages, JSON open/save with version check; tests and Property 5
+  - _Requirements: 1.1–1.3, 1.5, 1.6_
+- [x] 3. Code generation for events and actions with source maps; tests and Property 3
+  - _Requirements: 6.3, 6.4_
+- [x] 4. Engine API: namespaces and engine statements/functions
+  - _Requirements: 7.1–7.3_
+- [x] 5. Runtime: runners, frame order, events, collisions, deferral, scenes, errors, determinism; tests, Properties 1, 2 and 4, performance test
+  - _Requirements: 7.4–7.6, 8.1–8.6_
+- [x] 6. Rendering: game screen + sprites + SAY bubbles, edit-mode scene view
+  - _Requirements: 4.1, 4.4_
+- [x] 7. Studio store with undo/redo and selection
+  - _Requirements: 1.4_
+- [x] 8. Layout with resizable splitters, toolbar with Play/Pause/Stop, shortcuts, routing to the console
+  - _Requirements: 2.1–2.4_
+- [x] 9. Assets panel
+  - _Requirements: 3.1–3.4_
+- [x] 10. Scene panel: edit mode (select, drag, keys, snap, drop) and play mode (input)
+  - _Requirements: 4.1–4.4, 8.3_
+- [x] 11. Properties panel and Events/Actions editor (Run BASIC in the Code Editor, generated BASIC view)
+  - _Requirements: 5.1–5.4, 6.1–6.6_
+- [x] 12. Bottom panel: Console against the game, Problems, Variables
+  - _Requirements: 7.5, 9.1–9.3_
+- [x] 13. Sprite pixel editor and sound test
+  - _Requirements: 10.1, 10.2_
+- [ ] 14. Checkpoint: full check passes; review with the Owner in the browser

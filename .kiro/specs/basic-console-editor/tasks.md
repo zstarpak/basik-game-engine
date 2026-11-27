@@ -1,0 +1,23 @@
+# Implementation Plan: GW-BASIC Console and Code Editor
+
+- [x] 1. Interpreter: soft keys, KEY n,s$ and KEY LIST
+  - _Requirements: 2.1–2.3_
+- [x] 2. Interpreter: RENUM with reference rewriting and undefined-line reports; tests and the RENUM property
+  - _Requirements: 3.2, 3.3_
+- [x] 3. Interpreter: DELETE ranges
+  - _Requirements: 3.4, 3.6_
+- [x] 4. Interpreter: SAVE, LOAD [,R], RUN "f", MERGE, FILES with wildcards; tests
+  - _Requirements: 4.1–4.5_
+- [x] 5. Interpreter: console requests for AUTO, EDIT and SYSTEM; `echoInput` session option
+  - _Requirements: 1.6, 3.1, 3.5, 4.7_
+- [x] 6. TextOutput editing API and tests
+  - _Requirements: 1.1–1.5_
+- [x] 7. Console: screen editor state machine, AUTO mode, EDIT, soft keys, paste, LocalFileStore, SYSTEM
+  - _Requirements: 1, 2.4, 3.1, 3.5, 4.6, 4.7_
+- [x] 8. Code Editor: CodeMirror dependencies, GW-BASIC language, completion, lint, React wrapper; tests
+  - _Requirements: 5.1–5.5_
+- [x] 9. Console page: editor panel with Run, synced with the program
+  - _Requirements: 5.6_
+- [x] 10. README with credits and the differences from GW-BASIC
+  - _Requirements: 6.1_
+- [x] 11. Checkpoint: full check passes; review with the Owner
