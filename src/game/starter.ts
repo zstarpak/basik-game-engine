@@ -74,6 +74,8 @@ export function starterProject(): Project {
   const oCandy = id('o');
   const oHud = id('o');
   const oBanner = id('o');
+  const oTitle = id('o');
+  const title = id('sc');
   const haunt = id('sc');
   const over = id('sc');
 
@@ -156,8 +158,48 @@ SELF.FRAME = INT(TIMER * 4) MOD 2`),
         solid: false,
         props: [],
         events: [
+          ev('sceneStart', '', [
+            basic(`
+' The night sky: stars and a full moon, drawn once
+FOR I = 1 TO 30: PSET (INT(RND * 320), 10 + INT(RND * 180)), 7: NEXT
+CIRCLE (290, 30), 14, 14: PAINT (290, 30), 14, 14`),
+          ]),
           ev('tick', '', [basic('COLOR 14: LOCATE 1, 1: PRINT USING "SCORE #####    LIVES #"; SCORE; LIVES;')]),
           ev('timer', '2', [basic('IF COUNT("CANDY") < 5 THEN SPAWN "CANDY", 16 + INT(RND * 280), 24 + INT(RND * 160)')]),
+        ],
+      },
+      {
+        id: oTitle,
+        name: 'Title',
+        spriteId: null,
+        solid: false,
+        props: [],
+        events: [
+          ev('sceneStart', '', [
+            basic(`
+' Everything on this screen is GW-BASIC graphics
+LINE (0, 0)-(319, 199), 1, BF
+FOR I = 1 TO 40: PSET (INT(RND * 320), INT(RND * 100)), 15: NEXT
+CIRCLE (262, 42), 24, 14: PAINT (262, 42), 14, 14
+CIRCLE (252, 36), 4, 6: CIRCLE (270, 50), 3, 6
+' A hill, then the haunted house on it
+CIRCLE (160, 260), 200, 2: PAINT (160, 199), 2, 2
+LINE (100, 90)-(200, 150), 8, BF
+LINE (92, 90)-(150, 50), 4: LINE -(208, 90), 4: LINE -(92, 90), 4: PAINT (150, 75), 4, 4
+FOR W = 0 TO 2: LINE (110 + W * 30, 100)-(126 + W * 30, 116), 14, BF: NEXT
+LINE (140, 125)-(160, 150), 6, BF
+' A bat, drawn with the DRAW macro language
+PSET (60, 40), 1: DRAW "C8 E6 F6 E6 F6 BL12 G3 H3"
+PSET (40, 60), 1: DRAW "C8 E4 F4 E4 F4"
+COLOR 14: LOCATE 21, 14: PRINT "PUMPKIN NIGHT"
+COLOR 15: LOCATE 23, 6: PRINT "ARROWS MOVE  -  SPACE TO START"
+PLAY "MB T100 O2 L8 E G B- A G E. P8 E G B- A G E."`),
+          ]),
+          ev('keyPressed', 'SPACE', [
+            { id: id('a'), k: 'setVar', target: 'SCORE', value: '0' },
+            { id: id('a'), k: 'setVar', target: 'LIVES', value: '3' },
+            { id: id('a'), k: 'goScene', sceneId: haunt },
+          ]),
         ],
       },
       {
@@ -185,6 +227,15 @@ PLAY "MB T90 O2 L4 E D C P4 < G"`),
     ],
     scenes: [
       {
+        id: title,
+        name: 'Title',
+        width: 320,
+        height: 200,
+        // Colour 0 is green here, so the title text sits on the hill without a box.
+        background: 2,
+        instances: [{ id: id('i'), objectId: oTitle, x: 0, y: 0, overrides: {} }],
+      },
+      {
         id: haunt,
         name: 'Haunt',
         width: 320,
@@ -209,6 +260,6 @@ PLAY "MB T90 O2 L4 E D C P4 < G"`),
         instances: [{ id: id('i'), objectId: oBanner, x: 0, y: 0, overrides: {} }],
       },
     ],
-    startSceneId: haunt,
+    startSceneId: title,
   };
 }

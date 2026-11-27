@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "basik": {
+      "command": "node",
+      "args": ["dist-mcp/basik-mcp.mjs"],
+      "disabled": false,
+      "autoApprove": ["check_basic", "keywords", "run_basic", "run_game"]
+    }
+  }
+}

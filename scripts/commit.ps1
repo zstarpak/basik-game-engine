@@ -3,8 +3,8 @@
 param(
     [string]$Message = '',
     [string[]]$Paths = @(
-        '.gitattributes', '.gitignore', '.npmrc', '.kiro', 'LICENSE', 'README.md', 'index.html', 'package.json', 'package-lock.json',
-        'scripts', 'src', 'tests', 'tsconfig.json', 'vite.config.ts'
+        '.gitattributes', '.gitignore', '.npmrc', '.kiro', '.github', 'LICENSE', 'README.md', 'docs', 'index.html', 'package.json', 'package-lock.json',
+        'scripts', 'src', 'tests', 'tsconfig.json', 'vite.config.ts', 'vite.mcp.config.ts'
     ),
     [switch]$StageOnly
 )

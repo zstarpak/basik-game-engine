@@ -50,6 +50,12 @@ describe('code generation', () => {
 describe('runtime', () => {
   it('plays the starter project without errors, and the arrow keys move the pumpkin', () => {
     const rt = new GameRuntime(starterProject());
+    expect(rt.scene.name).toBe('Title');
+    expect(rt.problem).toBeNull();
+    rt.keyDownEvent('SPACE');
+    rt.step();
+    rt.keyUpEvent('SPACE');
+    expect(rt.scene.name).toBe('Haunt');
     const player = () => rt.live().find((i) => i.object.name === 'Player')!;
     const x0 = player().x;
     rt.keyDownEvent('RIGHT');

@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:mcp": "vite build --config vite.mcp.config.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
