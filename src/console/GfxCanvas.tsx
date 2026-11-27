@@ -1,7 +1,7 @@
 /** Draws a graphics SCREEN (1, 2, 7, 8, 9) on a canvas, plus the line being typed and the cursor. */
 import { useEffect, useRef } from 'react';
 import type { TextOutput } from '../basic';
-import { FONT8X8 } from '../basic/screen/font8x8';
+import { glyph8x8 } from '../basic/screen/cp437';
 
 interface Props {
   readonly out: TextOutput;
@@ -29,7 +29,7 @@ export function GfxCanvas({ out, buffer, editing, blinkOn }: Props) {
         const pad = Math.floor((charH - 8) / 2);
         for (let y = 0; y < charH; y++) {
           const gy = y - pad;
-          let bits = gy >= 0 && gy < 8 ? FONT8X8[(code & 127) * 8 + gy]! : 0;
+          let bits = gy >= 0 && gy < 8 ? glyph8x8(code)[gy]! : 0;
           if (underline && y === charH - 1) bits = 0xff;
           for (let x = 0; x < 8; x++) {
             const px = col * 8 + x;

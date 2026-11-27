@@ -1,5 +1,5 @@
 /** Compose a frame: the Game Screen (or a plain background), sprites on top, then SAY bubbles. */
-import { FONT8X8 } from '../basic/screen/font8x8';
+import { glyph8x8 } from '../basic/screen/cp437';
 import { EGA_RGB } from '../basic/screen/modes';
 import type { GraphicsScreen } from '../basic/screen/graphics';
 import type { Sprite } from './project';
@@ -96,9 +96,9 @@ function drawBubble(rgba: Uint8ClampedArray, w: number, h: number, x: number, y:
     }
   }
   [...text].forEach((ch, i) => {
-    const code = ch.charCodeAt(0) & 127;
+    const code = ch.charCodeAt(0) & 0xff;
     for (let gy = 0; gy < 8; gy++) {
-      const bits = FONT8X8[code * 8 + gy]!;
+      const bits = glyph8x8(code)[gy]!;
       for (let gx = 0; gx < 8; gx++) if ((bits >> gx) & 1) put(rgba, w, h, left + 3 + i * 8 + gx, top + 2 + gy, 0xffff55);
     }
   });

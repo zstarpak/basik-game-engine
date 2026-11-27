@@ -166,6 +166,18 @@ describe('runtime', () => {
     expect(rt.problem?.message).toContain('Illegal function call');
   });
 
+  it('lets the console use SELF. for the instance placed in the editor', () => {
+    const p = project([object('Bat', [])], [['Bat', 10, 10], ['Bat', 50, 60]]);
+    const rt = new GameRuntime(p);
+    const console = rt.consoleSession(() => {});
+    const placed = p.scenes[0]!.instances[1]!.id;
+    console.enter('SELF.X = SELF.X + 5');
+    expect(rt.withConsoleSelf(placed, () => console.runToCompletion())).toEqual({ status: 'ended' });
+    expect(rt.live().map((i) => i.x)).toEqual([10, 55]);
+    console.enter('PRINT SELF.X');
+    expect(rt.withConsoleSelf(null, () => console.runToCompletion())).toMatchObject({ status: 'error', code: 5 });
+  });
+
   it('runs 100 instances with a Tick event at well over 30 frames per second', () => {
     const placed: [string, number, number][] = Array.from({ length: 100 }, (_, i) => ['Dot', (i * 13) % 300, (i * 7) % 180]);
     const rt = new GameRuntime(project([object('Dot', [event('tick', '', basic('SELF.X = SELF.X + 1: IF SELF.X > 310 THEN SELF.X = 0'))])], placed));

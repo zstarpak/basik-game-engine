@@ -26,4 +26,4 @@
   - _Requirements: 7.5, 9.1–9.3_
 - [x] 13. Sprite pixel editor and sound test
   - _Requirements: 10.1, 10.2_
-- [ ] 14. Checkpoint: full check passes; review with the Owner in the browser
+- [x] 14. Checkpoint: full check passes; review with the Owner in the browser

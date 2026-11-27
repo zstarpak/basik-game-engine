@@ -73,7 +73,10 @@ function ConsoleTab() {
     const r = session.enter(text);
     if (r.kind === 'error') setLog((l) => `${l}${r.message}\n`);
     if (r.kind !== 'started') return;
-    const result = session.runToCompletion(200_000, 10_000);
+    // SELF. means the instance selected on the scene (if the game has it).
+    const placed = store.state.selection?.kind === 'instance' ? store.state.selection.id : null;
+    const go = () => session.runToCompletion(200_000, 10_000);
+    const result = runtime ? runtime.withConsoleSelf(placed, go) : go();
     if (result.status === 'running' || result.status === 'yield') {
       session.break();
       session.step(1);
@@ -84,7 +87,7 @@ function ConsoleTab() {
   return (
     <div className="console-tab">
       <pre ref={logRef} className="console-log" aria-live="polite">
-        {log || (runtime ? 'The game is running. Try PRINT SCORE, PLAYER.X = 100 or SPAWN "GHOST", 50, 50\n' : 'GW-BASIC direct mode. Press Play to use it on the running game.\n')}
+        {log || (runtime ? 'The game is running. Try PRINT SCORE, PLAYER.X = 100 or SPAWN "GHOST", 50, 50. SELF. is the instance selected on the scene.\n' : 'GW-BASIC direct mode. Press Play to use it on the running game.\n')}
       </pre>
       <form onSubmit={submit} className="console-input">
         <label htmlFor="console-line" className="prompt">

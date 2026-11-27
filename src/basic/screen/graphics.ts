@@ -2,7 +2,7 @@
  * Indexed-colour graphics screen. Every pixel write goes through `plot`, which clips,
  * so nothing ever draws outside the screen. Changes are collected in a dirty rectangle.
  */
-import { FONT8X8 } from './font8x8';
+import { glyph8x8 } from './cp437';
 import { CGA_PALETTES, EGA_RGB, type ScreenMode } from './modes';
 
 export interface Rect {
@@ -367,15 +367,16 @@ export class GraphicsScreen {
 
   // ------------------------------------------------------------ text
 
-  /** Draw a character cell (8 wide, charH high). Characters above 127 draw as a solid block for now. */
+  /** Draw a character cell (8 wide, charH high) for any CP437 code 0-255. */
   drawChar(col: number, row: number, code: number, fg: number, bg: number): void {
+    const glyph = glyph8x8(code);
     const charH = this.mode.charH;
     const x0 = col * 8;
     const y0 = row * charH;
     const pad = Math.floor((charH - 8) / 2);
     for (let yy = 0; yy < charH; yy++) {
       const gy = yy - pad;
-      const bits = gy >= 0 && gy < 8 ? (code < 128 ? FONT8X8[code * 8 + gy]! : code === 219 ? 0xff : 0) : 0;
+      const bits = gy >= 0 && gy < 8 ? glyph[gy]! : 0;
       for (let xx = 0; xx < 8; xx++) this.plot(x0 + xx, y0 + yy, (bits >> xx) & 1 ? fg : bg);
     }
   }

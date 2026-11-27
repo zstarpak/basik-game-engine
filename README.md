@@ -24,7 +24,7 @@ Open the address Vite prints. The studio opens the demo game, **Pumpkin Night**:
 | Assets (left) | Scenes, objects, sprites, sounds and global variables. Drag objects onto the scene. F2 renames, Delete removes, Ctrl+D duplicates. |
 | Scene (centre) | Place and move instances (drag, or arrow keys; Shift moves 8 px), with a snap grid. While playing, it is the game screen. |
 | Properties (right) | Whatever is selected: object sprite, custom properties, **events and actions**; sprite pixel editor; sound `PLAY` string with a Test button; scene background. |
-| Bottom | **Console** (direct-mode BASIC against the running game: `PRINT SCORE`, `SPAWN "GHOST", 50, 50`), **Problems** (syntax and run-time errors, click to jump), **Variables** (live). |
+| Bottom | **Console** (direct-mode BASIC against the running game: `PRINT SCORE`, `SPAWN "GHOST", 50, 50`; `SELF.` is the instance you selected on the scene before Play), **Problems** (syntax and run-time errors, click to jump), **Variables** (live). |
 
 Play (F5), Pause (F6), Step one frame, Stop (Shift+F5). Stop always puts the scene back exactly as it was. Ctrl+Z / Ctrl+Y undo and redo.
 
@@ -76,7 +76,7 @@ Open **Generated GW-BASIC** under an event to see the exact program it runs, wit
 - **Hardware statements** (`PEEK`, `POKE`, `OUT`, `INP`, `CALL`, `USR`, `BLOAD`, `CHAIN`, `COM`, `LPRINT`, `SHELL` …) load and list, but raise error 73 `Advanced Feature`. So do `CHDIR`, `MKDIR`, `RMDIR`, `PCOPY`, `VIEW PRINT`, `PALETTE USING`, tiled `PAINT` and the `X` command in `DRAW`/`PLAY`.
 - **`RANDOMIZE n`** gives a repeatable sequence, but not the original numbers. `RND` uses the original generator constants.
 - **`SAVE ,P`** saves plain text, and `CIRCLE`/`PAINT` may differ from the original by a pixel.
-- Characters 128–255 show on text screens but not yet on graphics screens.
+- On graphics screens a few CP437 symbols (such as `ƒ`, `₧`, `≡`) are drawn with the nearest look-alike glyph.
 
 ## Development
 
@@ -97,7 +97,7 @@ Layout: `src/basic/` interpreter (plain TypeScript, no DOM) · `src/game/` proje
 ## Credits
 
 - Behaviour reference: the [Microsoft GW-BASIC source code](https://github.com/microsoft/GW-BASIC) (1983, MIT licence) and the GW-BASIC 3.23 user manual. No code from it is included; the error table, `RND` constants and number-printing rules were checked against it.
-- 8x8 font for graphics screens: [font8x8](https://github.com/dhepper/font8x8) by Daniel Hepper (public domain).
+- 8x8 font for graphics screens (ASCII, Latin-1, box drawing, blocks, Greek): [font8x8](https://github.com/dhepper/font8x8) by Daniel Hepper (public domain).
 - Code editor: [CodeMirror 6](https://codemirror.net/) (MIT).
 - GW-BASIC is a trademark of Microsoft. Basik is an independent project, not affiliated with Microsoft.
 

@@ -21,6 +21,8 @@ const MISMATCH = 13;
 
 export interface Instance {
   readonly id: number;
+  /** The scene placement it came from (null for spawned instances). */
+  readonly placedId: string | null;
   readonly object: GameObject;
   readonly sprite: Sprite | null;
   x: number;
@@ -248,13 +250,13 @@ export class GameRuntime implements EngineHost {
     const g = this.screen.gfx!;
     g.setBackground(scene.background);
     this.screen.cls();
-    const created = scene.instances.map((p) => this.makeInstance(p.objectId, p.x, p.y, p.overrides)).filter((i): i is Instance => i !== null);
+    const created = scene.instances.map((p) => this.makeInstance(p.objectId, p.x, p.y, p.overrides, p.id)).filter((i): i is Instance => i !== null);
     for (const i of created) this.deferred.push({ inst: i, type: 'create' });
     for (const i of created) this.deferred.push({ inst: i, type: 'sceneStart' });
     this.flushDeferred();
   }
 
-  private makeInstance(objectId: string, x: number, y: number, overrides: Readonly<Record<string, string>> = {}): Instance | null {
+  private makeInstance(objectId: string, x: number, y: number, overrides: Readonly<Record<string, string>> = {}, placedId: string | null = null): Instance | null {
     const object = this.project.objects.find((o) => o.id === objectId);
     if (!object) return null;
     const props = new Map<string, Value>();
@@ -265,6 +267,7 @@ export class GameRuntime implements EngineHost {
     }
     const inst: Instance = {
       id: this.nextId++,
+      placedId,
       object,
       sprite: this.project.sprites.find((s) => s.id === object.spriteId) ?? null,
       x,
@@ -584,9 +587,18 @@ export class GameRuntime implements EngineHost {
     return new BasicSession({ host: this.host, vars: this.vars, onPrint });
   }
 
-  /** Make SELF. in the console mean this instance (or nothing). */
-  setConsoleSelf(inst: Instance | null): void {
-    this.current = inst;
+  /**
+   * Run `fn` (a console statement) with SELF. meaning the live instance that came from the
+   * placement `placedId`, or nothing. Never called while a frame is running.
+   */
+  withConsoleSelf<T>(placedId: string | null, fn: () => T): T {
+    const prev = this.current;
+    this.current = placedId ? (this.live().find((i) => i.placedId === placedId) ?? null) : null;
+    try {
+      return fn();
+    } finally {
+      this.current = prev;
+    }
   }
 
   instanceProps(inst: Instance): [string, Value][] {
