@@ -36,8 +36,9 @@ export function ScenePanel() {
     const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      const fit = Math.floor(Math.min((el.clientWidth - 16) / w, (el.clientHeight - 16) / h));
-      setScale(Math.max(1, fit));
+      // Whole-number zoom keeps pixels crisp; below 2x a fractional fit uses the space better.
+      const fit = Math.min((el.clientWidth - 16) / w, (el.clientHeight - 16) / h);
+      setScale(fit >= 2 ? Math.floor(fit) : Math.max(0.5, Math.floor(fit * 20) / 20));
     });
     ro.observe(el);
     return () => ro.disconnect();

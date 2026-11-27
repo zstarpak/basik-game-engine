@@ -285,7 +285,14 @@ body:has(.studio) {
   border-bottom: 1px solid var(--line);
 }
 
+.scene-head > label {
+  white-space: nowrap;
+  flex: none;
+}
+
 .scene-head .hint {
+  flex: 1 1 0;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
   overflow: hidden;
