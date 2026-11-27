@@ -1,6 +1,7 @@
 /** Centre panel: edit the open scene, or show and control the running game. */
 import { useCallback, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { keyName } from '../game/keys';
+import { scenePreview, type ScenePreview } from '../game/preview';
 import { renderFrame, type DrawItem } from '../game/render';
 import type { Placed, Project, Scene } from '../game/project';
 import { deleteInstance, duplicateInstance, moveInstance, placeInstance, screenSize } from './commands';
@@ -19,6 +20,11 @@ export function ScenePanel() {
   const wrap = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(2);
   const drag = useRef<{ id: string; dx: number; dy: number; key: string } | null>(null);
+  const [preview, setPreview] = useState(true);
+  const previewOn = useRef(true);
+  previewOn.current = preview;
+  const lastPreview = useRef<{ sceneId: string; preview: ScenePreview } | null>(null);
+  const [previewProblem, setPreviewProblem] = useState<string | null>(null);
   const p = s.project;
   const scene: Scene | undefined = p.scenes.find((x) => x.id === s.openSceneId) ?? p.scenes[0];
   const [w, h] = screenSize(p);
@@ -54,7 +60,16 @@ export function ScenePanel() {
       const o = proj.objects.find((x) => x.id === i.objectId);
       return { sprite: proj.sprites.find((x) => x.id === o?.spriteId) ?? null, frame: 0, x: i.x, y: i.y, placeholder: true };
     });
-    renderFrame(img.data, { width: w, height: h, gfx: null, background: sc.background, items });
+    let base: Uint8ClampedArray | null = null;
+    if (previewOn.current) {
+      // While dragging, keep the last picture: moving an instance rarely changes what BASIC draws.
+      const last = lastPreview.current;
+      const pv = drag.current && last?.sceneId === sc.id ? last.preview : scenePreview(proj, sc.id);
+      lastPreview.current = { sceneId: sc.id, preview: pv };
+      if (pv.width === w && pv.height === h) base = pv.rgba;
+      setPreviewProblem(pv.problem);
+    } else setPreviewProblem(null);
+    renderFrame(img.data, { width: w, height: h, gfx: null, base, background: sc.background, items });
     ctx.putImageData(img, 0, 0);
   }, [w, h]);
 
@@ -181,6 +196,14 @@ export function ScenePanel() {
             ))}
           </select>
         </label>
+        <label className="preview-toggle" title="Run the scene's Create, Scene start and first Tick events to show what their BASIC draws">
+          <input type="checkbox" checked={preview} disabled={playing} onChange={(e) => setPreview(e.target.checked)} /> BASIC preview
+        </label>
+        {previewProblem && !playing && (
+          <span className="preview-problem" role="status">
+            ⚠ {previewProblem}
+          </span>
+        )}
         <span className="hint">
           {playing ? 'Game has the keyboard: click the screen first, then use the keys your events listen for.' : 'Drag objects here from Assets. Click to select, drag or arrow keys to move, Delete removes, Ctrl+D duplicates.'}
         </span>

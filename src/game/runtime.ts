@@ -69,6 +69,8 @@ export interface Bubble {
 }
 
 export interface RuntimeOptions {
+  /** Start in this scene instead of the project's start scene (the editor's preview). */
+  readonly sceneId?: string;
   readonly sound?: SoundHost;
   readonly seed?: number;
   /** Data files for OPEN / PRINT # / INPUT # in game BASIC. Defaults to a fresh in-memory store. */
@@ -134,7 +136,10 @@ export class GameRuntime implements EngineHost {
       if (g.type === 'str') this.vars.setScalar(`${g.name.toUpperCase()}$`, { t: 'str', s: g.initial.slice(0, 255) });
       else this.vars.setScalar(`${g.name.toUpperCase()}!`, { t: 'sng', n: Math.fround(Number(g.initial) || 0) });
     }
-    const start = this.project.scenes.find((s) => s.id === this.project.startSceneId) ?? this.project.scenes[0]!;
+    const start =
+      this.project.scenes.find((s) => s.id === opts.sceneId) ??
+      this.project.scenes.find((s) => s.id === this.project.startSceneId) ??
+      this.project.scenes[0]!;
     this.scene = start;
     this.loadScene(start);
   }

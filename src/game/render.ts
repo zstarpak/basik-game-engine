@@ -19,6 +19,8 @@ export interface FrameView {
   readonly height: number;
   /** The BASIC graphics screen while playing; null in edit mode. */
   readonly gfx: GraphicsScreen | null;
+  /** Edit mode: a pre-rendered picture of what the scene's BASIC draws (RGBA, width*height*4). */
+  readonly base?: Uint8ClampedArray | null;
   /** EGA colour of the background in edit mode. */
   readonly background: number;
   readonly items: readonly DrawItem[];
@@ -40,6 +42,8 @@ export function renderFrame(rgba: Uint8ClampedArray, view: FrameView): void {
   const { width: w, height: h } = view;
   if (view.gfx && view.gfx.width === w && view.gfx.height === h) {
     view.gfx.toRGBA(rgba);
+  } else if (view.base && view.base.length === rgba.length) {
+    rgba.set(view.base);
   } else {
     const bg = EGA_RGB[view.background & 15]!;
     for (let i = 0; i < w * h; i++) {
