@@ -16,7 +16,7 @@ if (-not (Test-Path .git)) {
     if ($LASTEXITCODE -ne 0) { Write-Host "EXIT_CODE=$LASTEXITCODE"; exit $LASTEXITCODE }
 }
 
-$existing = $Paths | Where-Object { Test-Path $_ }
+$existing = @($Paths | Where-Object { Test-Path $_ })  # always an array, even for one path
 & git add -- @existing
 if ($LASTEXITCODE -ne 0) { Write-Host "EXIT_CODE=$LASTEXITCODE"; exit $LASTEXITCODE }
 
