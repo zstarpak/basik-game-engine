@@ -1,21 +1,11 @@
 /** Centre panel: edit the open scene, or show and control the running game. */
 import { useCallback, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
+import { keyName } from '../game/keys';
 import { renderFrame, type DrawItem } from '../game/render';
 import type { Placed, Project, Scene } from '../game/project';
 import { deleteInstance, duplicateInstance, moveInstance, placeInstance, screenSize } from './commands';
 import { frameListeners } from './play';
 import { store, useStudio } from './store';
-
-/** Browser key -> Basik key name ("LEFT", "SPACE", "A" ...), or null. */
-export function keyName(e: { key: string; code: string }): string | null {
-  const map: Record<string, string> = {
-    ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', ArrowUp: 'UP', ArrowDown: 'DOWN', ' ': 'SPACE', Enter: 'ENTER', Escape: 'ESC', Tab: 'TAB',
-  };
-  if (map[e.key]) return map[e.key]!;
-  if (/^Key[A-Z]$/.test(e.code)) return e.code.slice(3);
-  if (/^Digit[0-9]$/.test(e.code)) return e.code.slice(5);
-  return null;
-}
 
 function boundsOf(p: Project, i: Placed) {
   const o = p.objects.find((x) => x.id === i.objectId);

@@ -1,10 +1,11 @@
 /**
  * Studio state: the Project with undo/redo, the selection, and the play session.
  * A tiny external store read with useSyncExternalStore; no state library needed.
+ * Saving is done by storage/persist.ts, which watches this store.
  */
 import { useSyncExternalStore } from 'react';
 import type { GameRuntime } from '../game/runtime';
-import { projectFromJson, projectToJson, type AssetKind, type Project } from '../game/project';
+import { projectFromJson, type AssetKind, type Project } from '../game/project';
 import { starterProject } from '../game/starter';
 
 export type Selection =
@@ -26,6 +27,12 @@ export interface StudioState {
   readonly play: PlayStatus;
   readonly runtime: GameRuntime | null;
   readonly bottomTab: 'console' | 'problems' | 'variables';
+  /** Library id of the current project (null until the library has opened). */
+  readonly projectId: string | null;
+  /** When the current project was last saved (ms), or null. */
+  readonly savedAt: number | null;
+  readonly library: 'loading' | 'ok' | 'unavailable';
+  readonly projectsOpen: boolean;
 }
 
 /** Deep mutable copy type, for editing a cloned draft. */
@@ -33,14 +40,15 @@ export type Draft<T> = T extends readonly (infer U)[] ? Draft<U>[] : T extends o
 
 const HISTORY = 100;
 const MERGE_MS = 1200;
-const SAVE_KEY = 'basik:project';
+/** A synchronous copy of the current project, so the studio can paint before IndexedDB answers. */
+export const CACHE_KEY = 'basik:project';
 
 function initialProject(): Project {
   try {
-    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(SAVE_KEY) : null;
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(CACHE_KEY) : null;
     if (saved) return projectFromJson(saved);
   } catch {
-    // A broken autosave falls back to the starter project.
+    // A broken cache falls back to the starter project.
   }
   return starterProject();
 }
@@ -48,7 +56,6 @@ function initialProject(): Project {
 class StudioStore {
   private listeners = new Set<() => void>();
   private lastMerge: { key: string; at: number } | null = null;
-  private saveTimer: ReturnType<typeof setTimeout> | null = null;
   state: StudioState;
 
   constructor() {
@@ -64,6 +71,10 @@ class StudioStore {
       play: 'edit',
       runtime: null,
       bottomTab: 'console',
+      projectId: null,
+      savedAt: null,
+      library: 'loading',
+      projectsOpen: false,
     };
   }
 
@@ -97,7 +108,6 @@ class StudioStore {
     this.lastMerge = mergeKey !== undefined ? { key: mergeKey, at: now } : null;
     const past = merge ? this.state.past : [...this.state.past, this.state.project].slice(-HISTORY);
     this.set({ project: next, past, future: [] });
-    this.scheduleSave();
   }
 
   undo(): void {
@@ -106,7 +116,6 @@ class StudioStore {
     if (!prev || this.state.play !== 'edit') return;
     this.lastMerge = null;
     this.set({ project: prev, past: past.slice(0, -1), future: [project, ...future] });
-    this.scheduleSave();
   }
 
   redo(): void {
@@ -115,14 +124,12 @@ class StudioStore {
     if (!next || this.state.play !== 'edit') return;
     this.lastMerge = null;
     this.set({ project: next, past: [...past, project], future: future.slice(1) });
-    this.scheduleSave();
   }
 
-  /** Open a project file (resets history). */
-  load(p: Project): void {
+  /** Show another project (resets history and selection). */
+  load(p: Project, projectId: string | null = this.state.projectId): void {
     this.lastMerge = null;
-    this.set({ project: p, past: [], future: [], selection: null, openSceneId: p.startSceneId, openEventId: null });
-    this.scheduleSave();
+    this.set({ project: p, projectId, past: [], future: [], selection: null, openSceneId: p.startSceneId, openEventId: null });
   }
 
   select(selection: Selection): void {
@@ -132,18 +139,6 @@ class StudioStore {
       patch.openEventId = this.state.project.objects.find((o) => o.id === selection.id)?.events[0]?.id ?? null;
     }
     this.set(patch);
-  }
-
-  private scheduleSave(): void {
-    if (typeof localStorage === 'undefined') return;
-    if (this.saveTimer) clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => {
-      try {
-        localStorage.setItem(SAVE_KEY, projectToJson(this.state.project));
-      } catch {
-        // Storage full or disabled: the download button still works.
-      }
-    }, 400);
   }
 }
 

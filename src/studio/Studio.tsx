@@ -5,6 +5,8 @@ import { BottomPanel } from './BottomPanel';
 import { pause, play, stop } from './play';
 import { PropertiesPanel } from './PropertiesPanel';
 import { ScenePanel } from './ScenePanel';
+import { startPersistence } from '../storage/persist';
+import { ProjectsDialog } from './ProjectsDialog';
 import { Splitter } from './Splitter';
 import { store } from './store';
 import { Toolbar } from './Toolbar';
@@ -33,6 +35,10 @@ export function Studio() {
   useEffect(() => {
     localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
   }, [layout]);
+
+  useEffect(() => {
+    void startPersistence();
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -74,6 +80,7 @@ export function Studio() {
       </div>
       <Splitter orientation="vertical" label="Resize the properties panel" value={layout.right} min={300} max={760} invert onChange={(right) => setLayout((l) => ({ ...l, right }))} />
       <PropertiesPanel />
+      <ProjectsDialog />
     </div>
   );
 }

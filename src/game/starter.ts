@@ -46,6 +46,22 @@ const GHOST_B = [...GHOST_TOP, '.FFF.FF..FF.FFF.', '..F...F..F...F..', '........
 
 const CANDY = ['........', '.D....D.', 'DD.CC.DD', 'DDCFCCDD', 'DDCCCCDD', 'DD.CC.DD', '.D....D.', '........'];
 
+/** An empty game: one black scene, one global SCORE. */
+export function blankProject(): Project {
+  const scene = `sc${Date.now().toString(36)}`;
+  return {
+    format: PROJECT_FORMAT,
+    title: 'New game',
+    settings: { screen: 7, fps: 30 },
+    globals: [{ id: `g${Date.now().toString(36)}`, name: 'SCORE', type: 'num', initial: '0' }],
+    sprites: [],
+    sounds: [],
+    objects: [],
+    scenes: [{ id: scene, name: 'Level1', width: 320, height: 200, background: 0, instances: [] }],
+    startSceneId: scene,
+  };
+}
+
 export function starterProject(): Project {
   n = 0;
   const sPumpkin = id('sp');

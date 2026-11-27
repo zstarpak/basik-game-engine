@@ -52,6 +52,7 @@ export function play(): void {
     return;
   }
   s.runtime?.stop();
+  // A fresh in-memory file store each Play (the runtime default): data files vanish on Stop.
   const runtime = new GameRuntime(s.project, { sound: studioSound, seed: (Date.now() % 1000003) + 1 });
   const failed = runtime.status === 'error';
   store.set({ runtime, play: failed ? 'error' : 'playing', bottomTab: failed ? 'problems' : s.bottomTab });

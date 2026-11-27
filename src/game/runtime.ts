@@ -6,7 +6,7 @@
  * variables and one Game Screen. SPAWN, DESTROY and GOSCENE are deferred until the running
  * event returns, so sessions never nest.
  */
-import { BasicError, BasicSession, MapVariableStore, TextOutput, type CompiledScript, type Host, type NamespaceHandler, type SoundHost, type Value } from '../basic';
+import { BasicError, BasicSession, MapVariableStore, MemoryFileStore, TextOutput, type CompiledScript, type FileStore, type Host, type NamespaceHandler, type SoundHost, type Value } from '../basic';
 import { parsePlay, newPlayState } from '../basic/sound/play';
 import { generateEvent, lineOfRow, scriptId, type GeneratedScript } from './codegen';
 import { engineExtensions, type EngineHost } from './engine-api';
@@ -71,6 +71,8 @@ export interface Bubble {
 export interface RuntimeOptions {
   readonly sound?: SoundHost;
   readonly seed?: number;
+  /** Data files for OPEN / PRINT # / INPUT # in game BASIC. Defaults to a fresh in-memory store. */
+  readonly files?: FileStore;
 }
 
 export type RuntimeStatus = 'running' | 'paused' | 'error';
@@ -116,6 +118,7 @@ export class GameRuntime implements EngineHost {
     this.host = {
       clock: { now: () => new Date(EPOCH + (this.frame * 1000) / this.fps()) },
       sound: this.sound,
+      files: opts.files ?? new MemoryFileStore(),
       namespaces: this.namespaces(),
       extensions: engineExtensions(this),
     };

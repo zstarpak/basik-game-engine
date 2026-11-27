@@ -1,42 +1,49 @@
-/** The top bar: project title, file buttons, undo/redo, Play/Pause/Stop, grid, and the console link. */
-import { useRef, type ChangeEvent } from 'react';
-import { projectFromJson, projectToJson } from '../game/project';
-import { starterProject } from '../game/starter';
+/** The top bar: project title, projects and files, undo/redo, Play/Pause/Stop, grid, and the console link. */
+import { useEffect, useState } from 'react';
+import { projectToJson } from '../game/project';
 import { pause, play, stepFrame, stop } from './play';
 import { store, useStudio } from './store';
 
+function downloadFile(name: string, data: string, type: string) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const fileBase = (title: string) => title.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'game';
+
+function useNow(ms: number) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+
 export function Toolbar() {
   const s = useStudio();
-  const fileInput = useRef<HTMLInputElement>(null);
   const editing = s.play === 'edit';
+  const now = useNow(10_000);
+  const [exporting, setExporting] = useState(false);
 
-  const download = () => {
-    const blob = new Blob([projectToJson(s.project)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${s.project.title.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'game'}.basik.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const open = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const exportGame = async () => {
+    setExporting(true);
     try {
-      store.load(projectFromJson(await file.text()));
-    } catch (err) {
-      window.alert((err as Error).message);
+      const { exportStandalone } = await import('../storage/export');
+      downloadFile(`${fileBase(s.project.title)}.html`, await exportStandalone(s.project), 'text/html');
+    } catch (e) {
+      window.alert(`Export failed: ${(e as Error).message}`);
+    } finally {
+      setExporting(false);
     }
   };
 
-  const fresh = () => {
-    if (window.confirm('Start again from the example project? Your current project will be replaced (download it first to keep it).')) {
-      stop();
-      store.load(starterProject());
-    }
-  };
+  const saved =
+    s.library === 'loading' ? 'Opening library…' : s.savedAt === null ? 'Not saved yet' : now - s.savedAt < 15_000 ? 'Saved' : `Saved ${new Date(s.savedAt).toLocaleTimeString(undefined, { timeStyle: 'short' })}`;
 
   return (
     <header className="toolbar" aria-label="Studio toolbar">
@@ -51,17 +58,20 @@ export function Toolbar() {
           onChange={(e) => store.edit((d) => void (d.title = e.target.value.slice(0, 40)), 'title')}
         />
       </label>
-      <div className="tool-group" role="group" aria-label="File">
-        <button type="button" onClick={fresh} disabled={!editing}>
-          New
+      <span className="saved" role="status" title={s.library === 'unavailable' ? 'Saved in this tab only (IndexedDB unavailable)' : 'Saved in this browser'}>
+        {saved}
+        {s.library === 'unavailable' ? ' (this tab only)' : ''}
+      </span>
+      <div className="tool-group" role="group" aria-label="Project">
+        <button type="button" onClick={() => store.set({ projectsOpen: true })} disabled={!editing}>
+          Projects…
         </button>
-        <button type="button" onClick={() => fileInput.current?.click()} disabled={!editing}>
-          Open…
-        </button>
-        <button type="button" onClick={download}>
+        <button type="button" onClick={() => downloadFile(`${fileBase(s.project.title)}.basik.json`, projectToJson(s.project), 'application/json')}>
           Download
         </button>
-        <input ref={fileInput} type="file" accept=".json,.basik.json,application/json" hidden onChange={open} />
+        <button type="button" onClick={exportGame} disabled={exporting} title="One HTML file that plays the game anywhere, offline">
+          {exporting ? 'Exporting…' : 'Export game'}
+        </button>
       </div>
       <div className="tool-group" role="group" aria-label="Edit">
         <button type="button" onClick={() => store.undo()} disabled={!editing || s.past.length === 0} title="Undo (Ctrl+Z)">
