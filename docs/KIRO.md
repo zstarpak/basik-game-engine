@@ -12,7 +12,7 @@ All in `.kiro/specs/`:
 | `basic-console-editor` | Full-screen GW-BASIC editing, AUTO/RENUM/LOAD/SAVE, the CodeMirror GW-BASIC editor | 6 requirements, 11 tasks |
 | `game-studio` | Project model, events → BASIC code generation, the game runtime, the four-panel studio | 10 requirements, 5 properties, 14 tasks |
 | `project-storage` | IndexedDB project library, standalone HTML export | 4 requirements, 6 tasks |
-| `demo-and-submission` | Demo game, MCP server, hooks, deployment, these documents | 5 requirements, 6 tasks |
+| `demo-and-submission` | Demo game, MCP server, deployment, these documents | 5 requirements, 6 tasks |
 
 Every requirement is written in EARS form ("WHEN … THE Interpreter SHALL …") with a priority (P1 for the demo, P2/P3 if time allows). Unbuilt P2/P3 statements raised GW-BASIC's own error 73 `Advanced Feature` from day one, so the language was always complete in the sense that nothing failed silently. In the end every P3 item of the interpreter got built too.
 
@@ -45,10 +45,6 @@ Bugs the tests caught before anyone saw them: `INPUT` waited after `?Redo from s
 ## MCP: Basik as a tool for Kiro
 
 `src/mcp/` is a small MCP server (stdio JSON-RPC, no SDK) registered in `.kiro/settings/mcp.json`. It gives Kiro four tools: `run_basic`, `check_basic`, `run_game` (play a project for n frames with scripted keys and get instances, globals and errors back) and `keywords`. With it, Kiro checks the BASIC it writes for a game by running the actual interpreter instead of guessing.
-
-## Hooks
-
-Two command hooks in `.kiro/hooks/`: run the interpreter and game tests whenever a file under `src/basic` or `src/game` is saved (`scripts/hook-test.ps1`), and run the full check when an agent turn ends (`scripts/hook-check.ps1`). For most of the build the agent ran the same checks by hand after every task (`scripts/check.ps1`); the hooks came last, once the repository was opened as its own workspace, which is where Kiro keeps them.
 
 ## Seeing, not assuming
 

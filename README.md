@@ -90,6 +90,8 @@ Open **Generated GW-BASIC** under an event to see the exact program it runs, wit
 
 **Deploying**: `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main` (set Settings › Pages › Source to "GitHub Actions" once).
 
+**Live demo**: https://basik.aliraza.xyz, served by a static-assets Cloudflare Worker (no server code, database or cron). `scripts/deploy-cf.ps1` runs the checks, builds, stages `dist/` with `deploy/cloudflare/_headers` and deploys with the `cf` CLI (`-DryRun` uploads nothing, `-SkipChecks` skips the tests). `scripts/verify-cf-domain.ps1` checks the live site and `scripts/check-cf-domain.ps1` shows the DNS and Worker state.
+
 **MCP**: `.kiro/settings/mcp.json` registers the Basik MCP server, so Kiro can `run_basic`, `check_basic`, `run_game` and look up `keywords` itself. Build it first with `scripts/build-mcp.ps1`.
 
 Layout: `src/basic/` interpreter (plain TypeScript, no DOM) · `src/game/` project model, code generation, runtime, rendering · `src/studio/` the studio (React) · `src/console/` the GW-BASIC console · `src/editor/` the CodeMirror GW-BASIC language · `src/storage/` library and export · `src/player/` standalone player · `src/mcp/` MCP server · `.kiro/` specs, steering, settings. How Kiro was used: [docs/KIRO.md](docs/KIRO.md).
